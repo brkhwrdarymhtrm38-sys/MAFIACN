@@ -1,0 +1,542 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MafiaCN</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ padding:0;
+ background:#100e0b;
+ color:white;
+ font-family:Tahoma,Arial;
+ text-align:center;
+ overflow-x:hidden;
+ transition:background .7s;
+}
+body.night{background:#08090f}
+
+header{
+ padding:8px;
+ color:#e8bd59;
+ font-size:22px;
+ font-weight:bold;
+}
+
+#phase{
+ margin:5px auto;
+ padding:8px;
+ width:94%;
+ border:1px solid #bd9445;
+ border-radius:12px;
+ color:#f4d17c;
+ background:#211b12;
+ font-size:13px;
+}
+
+#timer{
+ font-size:21px;
+ color:#ff4545;
+ font-weight:bold;
+}
+
+/* محوطه بازی */
+#stage{
+ position:relative;
+ width:100%;
+ max-width:520px;
+ height:clamp(350px,53vh,460px);
+ margin:5px auto 10px;
+ overflow:hidden;
+}
+
+/* میز وسط */
+#table{
+ position:absolute;
+ left:50%;
+ top:50%;
+ transform:translate(-50%,-50%);
+ width:59%;
+ height:55%;
+ border-radius:50%;
+ border:6px solid #c69a43;
+ background:radial-gradient(ellipse,#49321b,#21170e 65%,#0a0908);
+ box-shadow:0 0 0 4px #4a3215,
+ inset 0 0 30px #000;
+ transition:filter .7s;
+}
+body.night #table{filter:brightness(.72)}
+
+/* تزئینات میز */
+#decoration{
+ position:absolute;
+ inset:0;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ color:#e7b84f;
+}
+.crown{font-size:clamp(27px,8vw,42px)}
+.brand{
+ font-size:clamp(14px,4vw,24px);
+ font-weight:bold;
+ letter-spacing:1px;
+}
+.leaves{font-size:20px;margin-top:5px}
+.ornament{
+ width:70%;
+ height:2px;
+ background:linear-gradient(90deg,transparent,#e5b64e,transparent);
+ margin:6px;
+}
+
+/* کارت بازیکنان */
+.player{
+ position:absolute;
+ width:clamp(53px,15vw,68px);
+ min-height:60px;
+ transform:translate(-50%,-50%);
+ background:linear-gradient(145deg,#282019,#090909);
+ border:1px solid #b78a38;
+ border-radius:10px;
+ padding:4px 2px;
+ font-size:clamp(8px,2.5vw,10px);
+ box-shadow:0 4px 10px #000;
+ z-index:3;
+}
+.avatar{font-size:21px}
+.redbar{
+ height:5px;
+ background:#501313;
+ margin:4px 3px 0;
+ border-radius:5px;
+ overflow:hidden;
+}
+.redbar span{
+ display:block;
+ height:100%;
+ width:100%;
+ background:#ff3030;
+}
+.reaction{font-size:16px;min-height:17px}
+.player.out{opacity:.35;filter:grayscale(1)}
+.player.defense{border:2px solid #ffbd36}
+.player.active{box-shadow:0 0 12px #ffbd36;border:2px solid #ffbd36}
+
+/* ده بازیکن بیرون میز */
+#p0{left:50%;top:9%}
+#p1{left:72%;top:10%}
+#p2{left:90%;top:29%}
+#p3{left:90%;top:71%}
+#p4{left:72%;top:90%}
+#p5{left:50%;top:91%}
+#p6{left:28%;top:90%}
+#p7{left:10%;top:71%}
+#p8{left:10%;top:29%}
+#p9{left:28%;top:10%}
+
+button{
+ background:linear-gradient(#d5a74d,#96651d);
+ color:#171009;
+ border:1px solid #f1c96e;
+ border-radius:9px;
+ padding:9px 10px;
+ margin:3px;
+ font-weight:bold;
+ font-size:12px;
+}
+button:active{transform:scale(.96)}
+.controls{
+ padding:5px;
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+}
+
+#voteArea,#chatBox,#roleBox{
+ display:none;
+ background:#1a1815;
+ border:1px solid #997333;
+ border-radius:12px;
+ margin:8px auto;
+ padding:10px;
+ width:92%;
+ max-width:500px;
+}
+#voteButtons{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+}
+#chatMessages{
+ max-height:120px;
+ overflow:auto;
+ text-align:right;
+}
+input{
+ padding:9px;
+ border-radius:8px;
+ border:0;
+ width:65%;
+}
+.small{font-size:11px;color:#d4c5a5}
+</style>
+</head>
+
+<body>
+
+<header>👑 MAFIA CN</header>
+
+<div id="phase">آماده‌سازی بازی</div>
+<div id="timer">۳۰</div>
+
+<div id="stage">
+
+<div id="table">
+ <div id="decoration">
+  <div class="crown">♛</div>
+  <div class="ornament"></div>
+  <div class="brand">MAFIA CN</div>
+  <div class="leaves">❧ ♠ ❧</div>
+ </div>
+</div>
+
+<div class="player" id="p0">
+ <div class="avatar">👤</div>بازیکن ۱
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r0"></div>
+</div>
+<div class="player" id="p1">
+ <div class="avatar">👤</div>بازیکن ۲
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r1"></div>
+</div>
+<div class="player" id="p2">
+ <div class="avatar">👤</div>بازیکن ۳
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r2"></div>
+</div>
+<div class="player" id="p3">
+ <div class="avatar">👤</div>بازیکن ۴
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r3"></div>
+</div>
+<div class="player" id="p4">
+ <div class="avatar">👤</div>بازیکن ۵
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r4"></div>
+</div>
+<div class="player" id="p5">
+ <div class="avatar">👤</div>بازیکن ۶
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r5"></div>
+</div>
+<div class="player" id="p6">
+ <div class="avatar">👤</div>بازیکن ۷
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r6"></div>
+</div>
+<div class="player" id="p7">
+ <div class="avatar">👤</div>بازیکن ۸
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r7"></div>
+</div>
+<div class="player" id="p8">
+ <div class="avatar">👤</div>بازیکن ۹
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r8"></div>
+</div>
+<div class="player" id="p9">
+ <div class="avatar">👤</div>بازیکن ۱۰
+ <div class="redbar"><span></span></div>
+ <div class="reaction" id="r9"></div>
+</div>
+
+</div>
+
+<div class="controls" id="talkControls">
+ <button onclick="like()">👍 لایک</button>
+ <button onclick="dislike()">👎 دیس‌لایک</button>
+ <button onclick="toggleMic()">🎤 میکروفن</button>
+ <button onclick="showRole()">🃏 کارت نقش من</button>
+ <button onclick="toggleChat()">💬 چت</button>
+</div>
+
+<div id="roleBox"></div>
+
+<div id="chatBox">
+ <div id="chatMessages"></div>
+ <input id="chatInput" placeholder="پیام خود را بنویس">
+ <button onclick="sendChat()">ارسال</button>
+</div>
+
+<div id="voteArea">
+ <h3 id="voteTitle">رأی‌گیری</h3>
+ <p class="small">بازیکن موردنظر را انتخاب کن.</p>
+ <div id="voteButtons"></div>
+ <p id="voteStatus"></p>
+ <button onclick="finishVote()">پایان رأی‌گیری</button>
+</div>
+
+<script>
+const roles=[
+ "مافیا","مافیا","مافیا","کارآگاه","پزشک",
+ "تکاور","شهروند","شهروند","شهروند","شهروند"
+];
+
+let alive=Array(10).fill(true);
+let current=0;
+let seconds=30;
+let timer=null;
+let voteCounts=Array(10).fill(0);
+let defense=[];
+let voteRound=1;
+let nightNumber=0;
+let micStream=null;
+
+function setPhase(t){
+ document.getElementById("phase").textContent=t;
+}
+
+function updatePlayers(){
+ for(let i=0;i<10;i++){
+  const el=document.getElementById("p"+i);
+  el.classList.toggle("out",!alive[i]);
+  el.classList.toggle("defense",defense.includes(i));
+  el.classList.toggle("active",i===current&&alive[i]);
+ }
+}
+
+function updateBar(){
+ const bar=document.querySelector("#p"+current+" .redbar span");
+ if(bar)bar.style.width=(seconds/30*100)+"%";
+ document.getElementById("timer").textContent=seconds;
+}
+
+function startTalk(){
+ current=0;
+ defense=[];
+ document.body.classList.remove("night");
+ document.getElementById("talkControls").style.display="flex";
+ document.getElementById("voteArea").style.display="none";
+ updatePlayers();
+ nextSpeaker();
+}
+
+function nextSpeaker(){
+ while(current<10&&!alive[current])current++;
+
+ if(current>=10){
+  startVoting(1);
+  return;
+ }
+
+ seconds=30;
+ setPhase("☀️ صحبت بازیکن "+(current+1));
+ updatePlayers();
+ updateBar();
+ clearInterval(timer);
+
+ timer=setInterval(()=>{
+  seconds--;
+  updateBar();
+  if(seconds<=0){
+   clearInterval(timer);
+   current++;
+   nextSpeaker();
+  }
+ },1000);
+}
+
+function startVoting(round){
+ clearInterval(timer);
+ voteRound=round;
+ voteCounts=Array(10).fill(0);
+
+ document.getElementById("talkControls").style.display="none";
+ document.getElementById("voteArea").style.display="block";
+ document.getElementById("voteTitle").textContent=
+ round===1?"رأی‌گیری اول":"رأی‌گیری دفاعیه";
+
+ setPhase(round===1?"🗳️ رأی‌گیری اول":"🗳️ رأی‌گیری دوم");
+ renderVoteButtons();
+}
+
+function renderVoteButtons(){
+ const area=document.getElementById("voteButtons");
+ area.innerHTML="";
+
+ for(let i=0;i<10;i++){
+  if(!alive[i])continue;
+  if(voteRound===2&&!defense.includes(i))continue;
+
+  const b=document.createElement("button");
+  b.textContent="بازیکن "+(i+1)+" : "+voteCounts[i]+" رأی";
+
+  b.onclick=()=>{
+   voteCounts[i]++;
+   b.textContent="بازیکن "+(i+1)+" : "+voteCounts[i]+" رأی";
+   document.getElementById("voteStatus").textContent="رأی ثبت شد.";
+  };
+
+  area.appendChild(b);
+ }
+}
+
+function finishVote(){
+ document.getElementById("voteArea").style.display="none";
+
+ if(voteRound===1){
+  defense=[];
+
+  for(let i=0;i<10;i++){
+   if(alive[i]&&voteCounts[i]>3)defense.push(i);
+  }
+
+  if(defense.length===0){
+   startNight();
+   return;
+  }
+
+  startDefense();
+ }else{
+  let max=-1;
+  let winners=[];
+
+  for(let i of defense){
+   if(voteCounts[i]>max){
+    max=voteCounts[i];
+    winners=[i];
+   }else if(voteCounts[i]===max){
+    winners.push(i);
+   }
+  }
+
+  if(max>3&&winners.length===1){
+   alive[winners[0]]=false;
+   setPhase("🚪 بازیکن "+(winners[0]+1)+" از بازی خارج شد.");
+  }else if(winners.length>1){
+   setPhase("⚖️ رأی‌ها مساوی شد؛ هیچ‌کس خارج نشد.");
+  }else{
+   setPhase("هیچ بازیکنی بیش از ۳ رأی نگرفت.");
+  }
+
+  updatePlayers();
+  setTimeout(startNight,2500);
+ }
+}
+
+function startDefense(){
+ let index=0;
+ document.getElementById("talkControls").style.display="flex";
+
+ function next(){
+  if(index>=defense.length){
+   document.getElementById("talkControls").style.display="none";
+   startVoting(2);
+   return;
+  }
+
+  current=defense[index];
+  seconds=30;
+
+  setPhase("🛡️ دفاعیه بازیکن "+(current+1));
+  updatePlayers();
+  updateBar();
+  clearInterval(timer);
+
+  timer=setInterval(()=>{
+   seconds--;
+   updateBar();
+
+   if(seconds<=0){
+    clearInterval(timer);
+    index++;
+    next();
+   }
+  },1000);
+ }
+
+ next();
+}
+
+function startNight(){
+ clearInterval(timer);
+ nightNumber++;
+ document.body.classList.add("night");
+ document.getElementById("talkControls").style.display="none";
+ document.getElementById("voteArea").style.display="none";
+
+ setPhase("🌙 شب "+nightNumber+" - شهر در خواب است");
+
+ let left=15;
+ document.getElementById("timer").textContent=left;
+
+ timer=setInterval(()=>{
+  left--;
+  document.getElementById("timer").textContent=left;
+
+  if(left<=0){
+   clearInterval(timer);
+   startTalk();
+  }
+ },1000);
+}
+
+function like(){
+ document.getElementById("r0").textContent="👍";
+}
+function dislike(){
+ document.getElementById("r0").textContent="👎";
+}
+
+async function toggleMic(){
+ if(micStream){
+  micStream.getTracks().forEach(t=>t.stop());
+  micStream=null;
+  alert("میکروفن خاموش شد");
+  return;
+ }
+
+ try{
+  micStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  alert("میکروفن روشن شد");
+ }catch(e){
+  alert("دسترسی میکروفن داده نشد.");
+ }
+}
+
+function showRole(){
+ const box=document.getElementById("roleBox");
+ box.style.display="block";
+ box.textContent="نقش آزمایشی شما: "+roles[0];
+ setTimeout(()=>box.style.display="none",5000);
+}
+
+function toggleChat(){
+ const box=document.getElementById("chatBox");
+ box.style.display=box.style.display==="block"?"none":"block";
+}
+
+function sendChat(){
+ const input=document.getElementById("chatInput");
+ if(!input.value.trim())return;
+
+ const msg=document.createElement("p");
+ msg.textContent="بازیکن من: "+input.value;
+ document.getElementById("chatMessages").appendChild(msg);
+ input.value="";
+}
+
+updatePlayers();
+startTalk();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MafiaCN</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:#080808;
+  color:white;
+  font-family:Tahoma,sans-serif;
+  text-align:center;
+}
+header{
+  padding:55px 10px 20px;
+  color:#d8b45a;
+  font-size:35px;
+  font-weight:bold;
+}
+p{color:#aaa}
+button{
+  display:block;
+  width:85%;
+  max-width:330px;
+  margin:20px auto;
+  padding:17px;
+  border:2px solid #d8b45a;
+  border-radius:13px;
+  background:#191919;
+  color:#e8c46a;
+  font-size:17px;
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<header>MAFIA CN</header>
+<p>به دنیای مافیا خوش آمدی</p>
+
+<button onclick="openRanked()">
+🏆 حالت امتیازی
+</button>
+
+<button onclick="alert('حالت دوستانه به‌زودی اضافه می‌شود')">
+👥 حالت دوستانه
+</button>
+
+<button onclick="alert('تنظیمات به‌زودی اضافه می‌شود')">
+⚙️ تنظیمات
+</button>
+
+<script>
+function openRanked(){
+  window.location.href = "./waiting.html";
+}
+</script>
+
+</body>
+</html>
