@@ -4,48 +4,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MAFIA CN</title>
+  <title>MafiaCN</title>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
     body {
       margin: 0;
       min-height: 100vh;
+      background: #090909;
+      color: #d4af37;
+      font-family: Tahoma, sans-serif;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: radial-gradient(circle, #292015, #080808 70%);
-      color: #e8bd62;
-      font-family: Tahoma, sans-serif;
       text-align: center;
     }
-    .box {
+
+    main {
       width: 90%;
-      max-width: 380px;
-      padding: 35px 20px;
-      border: 1px solid #b88a35;
-      border-radius: 20px;
-      background: #111;
-      box-shadow: 0 0 25px #9b712b44;
+      max-width: 400px;
+      padding: 30px;
+      background: #151515;
+      border: 1px solid #d4af37;
+      border-radius: 18px;
     }
-    h1 { font-size: 34px; margin-bottom: 12px; }
-    p { color: #ddd; }
-    a {
-      display: block;
-      margin-top: 20px;
-      padding: 15px;
+
+    h1 {
+      font-size: 38px;
+    }
+
+    p {
+      color: white;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #d4af37;
+      color: black;
+      border: none;
       border-radius: 10px;
-      background: linear-gradient(90deg, #9d7024, #f1cf79);
-      color: #111;
-      font-weight: bold;
-      text-decoration: none;
+      font-size: 18px;
     }
   </style>
 </head>
+
 <body>
-  <div class="box">
+
+  <main>
     <h1>MAFIA CN</h1>
-    <p>به دنیای مافیا خوش آمدی</p>
-    <a href="./ttt.html">ورود به بازی</a>
-  </div>
+    <p>به بازی مافیا خوش آمدید</p>
+
+    <button onclick="location.href='./ttt.html'">
+      ورود به بازی
+    </button>
+
+    <p id="connection">در حال بررسی اتصال...</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+  <script src="./appwrite.js"></script>
+
+  <script>
+    const message = document.getElementById("connection");
+
+    if (typeof Appwrite !== "undefined") {
+      message.textContent = "کتابخانه سرور بارگذاری شد";
+    } else {
+      message.textContent = "کتابخانه سرور بارگذاری نشد";
+    }
+  </script>
+
 </body>
 </html>
