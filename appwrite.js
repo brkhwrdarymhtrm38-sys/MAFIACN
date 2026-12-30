@@ -10,7 +10,7 @@ const client = new Appwrite.Client();
 
 client
   .setEndpoint(APPWRITE_ENDPOINT)
-  .setProject(APPWRITE_PROJECT_ID);
+  .setProject(6b32817b001d793681e0);
 
 const tablesDB = new Appwrite.TablesDB(client);
 
