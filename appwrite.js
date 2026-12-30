@@ -1,12 +1,8 @@
 
-const APPWRITE_ENDPOINT = "https://cloud.appwrite.io/v1";
-
-const APPWRITE_PROJECT_ID = "6b32817b001d793681e0";
+const APPWRITE_ENDPOINT = "آدرس_ENDPOINT_خودت";
+const APPWRITE_PROJECT_ID = "شناسه_PROJECT_خودت";
 
 const DATABASE_ID = "6b3282a8001c07535e14";
-
-const PLAYERS_TABLE_ID = "6b3282e000331eba7ddc";
-
 const ROOMS_TABLE_ID = "6b3284c50035285525cc";
 
 const client = new Appwrite.Client();
@@ -17,4 +13,17 @@ client
 
 const tablesDB = new Appwrite.TablesDB(client);
 
-console.log("MafiaCN Appwrite initialized");
+window.testMafiaConnection = async function () {
+  try {
+    const result = await tablesDB.listRows({
+      databaseId: DATABASE_ID,
+      tableId: ROOMS_TABLE_ID
+    });
+
+    console.log("اتصال موفق بود", result);
+    return "اتصال واقعی به پایگاه داده موفق بود";
+  } catch (error) {
+    console.error("Appwrite Error:", error);
+    return "خطا: " + error.message;
+  }
+};
