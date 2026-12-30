@@ -49,7 +49,6 @@ button {
   border: none;
   border-radius: 10px;
   font-size: 17px;
-  cursor: pointer;
 }
 
 .test {
@@ -75,7 +74,7 @@ button {
     آزمایش اتصال سرور
   </button>
 
-  <p id="connection">در حال آماده‌سازی...</p>
+  <p id="connection">در حال آماده‌سازی سرور...</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
@@ -84,22 +83,26 @@ button {
 <script>
 const message = document.getElementById("connection");
 
-if (typeof testMafiaConnection === "function") {
+if (typeof window.testMafiaConnection === "function") {
   message.textContent = "کتابخانه سرور بارگذاری شد";
 } else {
-  message.textContent = "خطا در بارگذاری فایل Appwrite";
+  message.textContent = "خطا در بارگذاری Appwrite";
 }
 
 async function testConnection() {
   message.textContent = "در حال آزمایش اتصال...";
 
-  if (typeof testMafiaConnection !== "function") {
-    message.textContent = "فایل Appwrite بارگذاری نشده است";
+  if (typeof window.testMafiaConnection !== "function") {
+    message.textContent = "تابع اتصال پیدا نشد";
     return;
   }
 
-  const result = await testMafiaConnection();
-  message.textContent = result;
+  try {
+    const result = await window.testMafiaConnection();
+    message.textContent = result;
+  } catch (error) {
+    message.textContent = "خطا: " + error.message;
+  }
 }
 </script>
 
