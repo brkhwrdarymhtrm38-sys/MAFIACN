@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -10,6 +9,7 @@
 * {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -21,6 +21,7 @@ body {
   justify-content: center;
   text-align: center;
 }
+
 main {
   width: 90%;
   max-width: 400px;
@@ -29,20 +30,32 @@ main {
   border: 1px solid #d4af37;
   border-radius: 18px;
 }
+
 h1 {
   font-size: 38px;
 }
+
 p {
   color: white;
+  line-height: 1.8;
 }
+
 button {
   width: 100%;
   padding: 14px;
+  margin-top: 12px;
   background: #d4af37;
   color: black;
   border: none;
   border-radius: 10px;
-  font-size: 18px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.test {
+  background: #292929;
+  color: #d4af37;
+  border: 1px solid #d4af37;
 }
 </style>
 </head>
@@ -51,26 +64,43 @@ button {
 
 <main>
   <h1>MAFIA CN</h1>
+
   <p>به بازی مافیا خوش آمدید</p>
 
   <button onclick="location.href='./ttt.html'">
     ورود به بازی
   </button>
 
-  <p id="connection">در حال بررسی اتصال...</p>
+  <button class="test" onclick="testConnection()">
+    آزمایش اتصال سرور
+  </button>
+
+  <p id="connection">در حال آماده‌سازی...</p>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
 <script src="./appwrite.js"></script>
 
 <script>
-  const message = document.getElementById("connection");
+const message = document.getElementById("connection");
 
-  if (typeof tablesDB !== "undefined") {
-    message.textContent = "اتصال Appwrite آماده است";
-  } else {
-    message.textContent = "خطا در بارگذاری Appwrite";
+if (typeof testMafiaConnection === "function") {
+  message.textContent = "کتابخانه سرور بارگذاری شد";
+} else {
+  message.textContent = "خطا در بارگذاری فایل Appwrite";
+}
+
+async function testConnection() {
+  message.textContent = "در حال آزمایش اتصال...";
+
+  if (typeof testMafiaConnection !== "function") {
+    message.textContent = "فایل Appwrite بارگذاری نشده است";
+    return;
   }
+
+  const result = await testMafiaConnection();
+  message.textContent = result;
+}
 </script>
 
 </body>
