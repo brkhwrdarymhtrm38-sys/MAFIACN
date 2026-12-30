@@ -2,81 +2,76 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MafiaCN</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MafiaCN</title>
 
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: #090909;
-      color: #d4af37;
-      font-family: Tahoma, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-    }
-
-    main {
-      width: 90%;
-      max-width: 400px;
-      padding: 30px;
-      background: #151515;
-      border: 1px solid #d4af37;
-      border-radius: 18px;
-    }
-
-    h1 {
-      font-size: 38px;
-    }
-
-    p {
-      color: white;
-    }
-
-    button {
-      width: 100%;
-      padding: 14px;
-      background: #d4af37;
-      color: black;
-      border: none;
-      border-radius: 10px;
-      font-size: 18px;
-    }
-  </style>
+<style>
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #090909;
+  color: #d4af37;
+  font-family: Tahoma, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+main {
+  width: 90%;
+  max-width: 400px;
+  padding: 30px;
+  background: #151515;
+  border: 1px solid #d4af37;
+  border-radius: 18px;
+}
+h1 {
+  font-size: 38px;
+}
+p {
+  color: white;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  background: #d4af37;
+  color: black;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+}
+</style>
 </head>
 
 <body>
 
-  <main>
-    <h1>MAFIA CN</h1>
-    <p>به بازی مافیا خوش آمدید</p>
+<main>
+  <h1>MAFIA CN</h1>
+  <p>به بازی مافیا خوش آمدید</p>
 
-    <button onclick="location.href='./ttt.html'">
-      ورود به بازی
-    </button>
+  <button onclick="location.href='./ttt.html'">
+    ورود به بازی
+  </button>
 
-    <p id="connection">در حال بررسی اتصال...</p>
-  </main>
+  <p id="connection">در حال بررسی اتصال...</p>
+</main>
 
-  <script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
-  <script src="./appwrite.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script src="./appwrite.js"></script>
 
-  <script>
-    const message = document.getElementById("connection");
+<script>
+  const message = document.getElementById("connection");
 
-    if (typeof Appwrite !== "undefined") {
-      message.textContent = "کتابخانه سرور بارگذاری شد";
-    } else {
-      message.textContent = "کتابخانه سرور بارگذاری نشد";
-    }
-  </script>
+  if (typeof tablesDB !== "undefined") {
+    message.textContent = "اتصال Appwrite آماده است";
+  } else {
+    message.textContent = "خطا در بارگذاری Appwrite";
+  }
+</script>
 
 </body>
 </html>
