@@ -3,80 +3,103 @@
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MafiaCN</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAFIACN</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: #101010;
-  color: white;
-  font-family: Tahoma, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  text-align: center;
+*{box-sizing:border-box}
+body{
+ margin:0;background:#101010;color:white;
+ font-family:Tahoma;text-align:center;
+ min-height:100vh;display:flex;
+ align-items:center;justify-content:center
 }
-.container {
-  width: 90%;
-  max-width: 400px;
-  padding: 30px 20px;
-  background: #1b1b1b;
-  border: 1px solid #b99735;
-  border-radius: 18px;
+.container{
+ width:90%;max-width:420px;padding:25px;
+ background:#1b1b1b;border:1px solid #d4af37;
+ border-radius:18px
 }
-h1 { color: #d4af37; font-size: 38px; }
-button {
-  background: #d4af37;
-  color: #111;
-  border: none;
-  border-radius: 10px;
-  padding: 14px;
-  width: 100%;
-  font-size: 17px;
-  margin-top: 15px;
+h1{color:#d4af37;font-size:36px}
+input,button{
+ width:100%;padding:14px;margin-top:14px;
+ border-radius:9px;font-size:16px
 }
-#connection {
-  font-size: 14px;
-  line-height: 2;
-  overflow-wrap: anywhere;
-}
+input{background:#292929;color:white;border:1px solid #555}
+button{background:#d4af37;border:0;font-weight:bold}
+#status,#count{margin-top:20px;line-height:2}
 </style>
 </head>
 <body>
 
 <div class="container">
-  <h1>MAFIACN</h1>
-  <p>اتصال بازی به سرور</p>
-  <button onclick="testConnection()">آزمایش اتصال سرور</button>
-  <p id="connection">در حال بررسی...</p>
+<h1>MAFIACN</h1>
+<p>بازی آنلاین مافیا</p>
+
+<input id="room" value="ranked" placeholder="کد اتاق">
+
+<button id="join">ورود به اتاق</button>
+
+<p id="status">در حال اتصال به سرور...</p>
+<h3 id="count">بازیکنان: 0 / 10</h3>
 </div>
 
-<script src="https://sdk.appwrite.io/web/30.1.0/sdk.min.js"></script>
-<script src="./appwrite.js"></script>
-
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script>
-const message = document.getElementById("connection");
+const SERVER = "https://mafiacn-1.onrender.com";
 
-if (window.Appwrite && typeof window.testMafiaConnection === "function") {
-  message.textContent = "فایل‌های اتصال بارگذاری شدند";
-} else if (!window.Appwrite) {
-  message.textContent = "کتابخانه Appwrite بارگذاری نشد";
-} else {
-  message.textContent = "فایل appwrite.js پیدا نشد";
+const statusText = document.getElementById("status");
+const countText = document.getElementById("count");
+const roomInput = document.getElementById("room");
+const joinButton = document.getElementById("join");
+
+let socket;
+let joined = false;
+
+if(typeof io === "undefined"){
+ statusText.textContent = "کتابخانه اتصال بارگذاری نشد";
+}else{
+ socket = io(SERVER);
+
+ socket.on("connect",()=>{
+  statusText.textContent = "اتصال به سرور برقرار شد";
+ });
+
+ socket.on("connect_error",()=>{
+  statusText.textContent = "خطا در اتصال به سرور";
+ });
+
+ socket.on("disconnect",()=>{
+  statusText.textContent = "ارتباط با سرور قطع شد";
+ });
 }
 
-async function testConnection() {
-  message.textContent = "در حال اتصال...";
-  try {
-    const result = await window.testMafiaConnection();
-    message.textContent = result;
-  } catch (error) {
-    message.textContent = "خطا: " + error.message;
-  }
+joinButton.onclick = ()=>{
+ if(!socket || !socket.connected){
+  statusText.textContent = "ابتدا به سرور متصل شو";
+  return;
+ }
+
+ const room = roomInput.value.trim();
+
+ if(!room){
+  statusText.textContent = "کد اتاق را وارد کن";
+  return;
+ }
+
+ if(joined) return;
+
+ socket.emit("joinRoom",room);
+ joined = true;
+ joinButton.disabled = true;
+ roomInput.disabled = true;
+
+ statusText.textContent = "وارد اتاق شدی";
+};
+
+if(socket){
+ socket.on("playersCount",(number)=>{
+  countText.textContent = "بازیکنان: "+number+" / 10";
+ });
 }
 </script>
-
 </body>
 </html>
