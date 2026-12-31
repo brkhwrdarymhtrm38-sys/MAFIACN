@@ -5,95 +5,118 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
+
 const io = new Server(server, {
   cors: { origin: "*" }
 });
 
-const rooms = {};
+const rooms = new Map();
 
 app.get("/", (req, res) => {
   res.send("MafiaCN Server Online");
 });
 
-function getCount(room) {
-  return rooms[room]
-    ? rooms[room].players.size
-    : 0;
+function getRoom(name) {
+  if (!rooms.has(name)) {
+    rooms.set(name, {
+      players: new Map(),
+      tests: []
+    });
+  }
+  return rooms.get(name);
 }
 
-function sendCount(room) {
-  io.to(room).emit("playersCount", getCount(room));
+function updateRoom(name) {
+  const room = rooms.get(name);
+  if (!room) return;
+
+  io.to(name).emit("playersCount", room.players.size);
 }
 
 io.on("connection", socket => {
-  socket.on("joinRoom", room => {
-    if (typeof room !== "string" || !room.trim()) return;
 
-    room = room.trim();
-    rooms[room] ??= { players: new Map() };
+  socket.on("joinRoom", async name => {
+    if (typeof name !== "string" || !name.trim()) return;
 
-    if (rooms[room].players.size >= 10) {
+    name = name.trim();
+
+    const room = getRoom(name);
+
+    if (room.players.size >= 10) {
       socket.emit("roomFull");
       return;
     }
 
-    socket.join(room);
-    rooms[room].players.set(socket.id, {
+    await socket.join(name);
+
+    room.players.set(socket.id, {
       name: "بازیکن",
       test: false
     });
 
-    socket.data.room = room;
-    sendCount(room);
+    socket.data.room = name;
+
+    socket.emit("joinedRoom", true);
+    updateRoom(name);
   });
 
   socket.on("addTestPlayer", () => {
-    const room = socket.data.room;
-    if (!room || !rooms[room]) return;
+    const name = socket.data.room;
+    if (!name) return;
 
-    const players = rooms[room].players;
-    if (players.size >= 10) {
+    const room = rooms.get(name);
+    if (!room) return;
+
+    if (room.players.size >= 10) {
       socket.emit("roomFull");
       return;
     }
 
-    const id = "TEST_" + Date.now() + "_" +
+    const id = "TEST_" +
       Math.random().toString(36).slice(2);
 
-    players.set(id, {
+    room.players.set(id, {
       name: "بازیکن تستی",
       test: true
     });
 
-    sendCount(room);
+    room.tests.push(id);
+
+    socket.emit("testPlayerAdded");
+    updateRoom(name);
   });
 
   socket.on("removeTestPlayer", () => {
-    const room = socket.data.room;
-    if (!room || !rooms[room]) return;
+    const name = socket.data.room;
+    if (!name) return;
 
-    const players = rooms[room].players;
+    const room = rooms.get(name);
+    if (!room) return;
 
-    const testId = [...players.keys()].reverse()
-      .find(id => players.get(id).test);
+    const id = room.tests.pop();
 
-    if (testId) {
-      players.delete(testId);
-      sendCount(room);
+    if (id) {
+      room.players.delete(id);
+      updateRoom(name);
     }
   });
 
   socket.on("disconnect", () => {
-    const room = socket.data.room;
-    if (!room || !rooms[room]) return;
+    const name = socket.data.room;
+    if (!name) return;
 
-    rooms[room].players.delete(socket.id);
-    sendCount(room);
+    const room = rooms.get(name);
+    if (!room) return;
 
-    if (rooms[room].players.size === 0) {
-      delete rooms[room];
+    room.players.delete(socket.id);
+    updateRoom(name);
+
+    if (room.players.size === 0) {
+      rooms.delete(name);
     }
   });
 });
 
-server.listen(process.env.PORT || 10000, "0.0.0.0");
+server.listen(process.env.PORT || 10000, "0.0.0.0", () => {
+  console.log("MafiaCN Server Online");
+});
