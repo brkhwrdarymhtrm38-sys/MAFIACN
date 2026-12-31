@@ -4,123 +4,97 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MAFIACN</title>
+<title>MAFIACN TEST</title>
 <style>
-*{box-sizing:border-box}
 body{
- margin:0;background:#101010;color:white;
- font-family:Tahoma;text-align:center;
- min-height:100vh;display:flex;
- align-items:center;justify-content:center
+ background:#101010;color:white;font-family:Tahoma;
+ text-align:center;padding:25px
 }
-.container{
- width:90%;max-width:420px;padding:25px;
- background:#1b1b1b;border:1px solid #d4af37;
- border-radius:18px
+.box{
+ max-width:400px;margin:40px auto;
+ background:#202020;border:1px solid #d4af37;
+ border-radius:18px;padding:22px
 }
-h1{color:#d4af37;font-size:36px}
-input,button{
- width:100%;padding:14px;margin-top:14px;
- border-radius:9px;font-size:16px
+h1{color:#d4af37}
+button,input{
+ width:100%;padding:14px;margin:8px 0;
+ border:0;border-radius:8px;font-size:16px
 }
-input{background:#292929;color:white;border:1px solid #555}
-button{background:#d4af37;border:0;font-weight:bold}
-button:disabled{opacity:.5}
-#status,#count{margin-top:20px;line-height:2}
+button{background:#d4af37;font-weight:bold}
+.remove{background:#a83232;color:white}
 </style>
 </head>
 <body>
-
-<div class="container">
+<div class="box">
 <h1>MAFIACN</h1>
-<p>بازی آنلاین مافیا</p>
-
+<p>محیط آزمایش بازیکنان</p>
 <input id="room" value="ranked" placeholder="کد اتاق">
 <button id="connect">اتصال به سرور</button>
 <button id="join" disabled>ورود به اتاق</button>
-
-<p id="status">در حال آماده‌سازی...</p>
-<h3 id="count">بازیکنان: 0 / 10</h3>
+<hr>
+<h2 id="count">0 / 10</h2>
+<button id="add" disabled>افزودن بازیکن تستی</button>
+<button id="remove" class="remove" disabled>حذف بازیکن تستی</button>
+<p id="status">آماده اتصال</p>
 </div>
-
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script>
-const SERVER="https://mafiacn-1.onrender.com";
-
-const statusText=document.getElementById("status");
-const countText=document.getElementById("count");
-const roomInput=document.getElementById("room");
-const connectBtn=document.getElementById("connect");
-const joinBtn=document.getElementById("join");
-
-let socket=null;
+const socket=io("https://mafiacn-1.onrender.com",{
+ autoConnect:false,
+ transports:["websocket","polling"]
+});
+const $=id=>document.getElementById(id);
 let joined=false;
 
-connectBtn.onclick=()=>{
- if(typeof io==="undefined"){
-  statusText.textContent="کتابخانه Socket.IO بارگذاری نشد";
-  return;
- }
-
- statusText.textContent="در حال اتصال...";
- connectBtn.disabled=true;
-
- if(socket) socket.disconnect();
-
- socket=io(SERVER,{
-  transports:["websocket","polling"],
-  reconnection:true,
-  reconnectionAttempts:10,
-  timeout:20000
- });
-
- socket.on("connect",()=>{
-  statusText.textContent="اتصال به سرور برقرار شد";
-  connectBtn.disabled=false;
-  joinBtn.disabled=false;
- });
-
- socket.on("connect_error",(error)=>{
-  statusText.textContent="خطای اتصال: "+error.message;
-  connectBtn.disabled=false;
- });
-
- socket.on("disconnect",()=>{
-  statusText.textContent="ارتباط قطع شد";
-  joinBtn.disabled=true;
-  joined=false;
- });
-
- socket.on("playersCount",(number)=>{
-  countText.textContent="بازیکنان: "+number+" / 10";
- });
-
- socket.on("roomFull",()=>{
-  statusText.textContent="ظرفیت اتاق تکمیل است";
- });
+$("connect").onclick=()=>{
+ $("status").textContent="در حال اتصال...";
+ socket.connect();
 };
 
-joinBtn.onclick=()=>{
- if(!socket || !socket.connected){
-  statusText.textContent="ابتدا اتصال را برقرار کن";
-  return;
- }
+socket.on("connect",()=>{
+ $("status").textContent="اتصال برقرار شد";
+ $("join").disabled=false;
+});
 
- const room=roomInput.value.trim();
+socket.on("connect_error",()=>{
+ $("status").textContent="خطای اتصال";
+});
 
- if(!room){
-  statusText.textContent="کد اتاق را وارد کن";
-  return;
- }
+socket.on("disconnect",()=>{
+ joined=false;
+ $("status").textContent="اتصال قطع شد";
+ $("join").disabled=true;
+ $("add").disabled=true;
+ $("remove").disabled=true;
+});
 
+$("join").onclick=()=>{
  if(joined)return;
-
+ const room=$("room").value.trim();
+ if(!room)return;
  socket.emit("joinRoom",room);
  joined=true;
- joinBtn.disabled=true;
- roomInput.disabled=true;
- statusText.textContent="در حال ورود به اتاق...";
+ $("status").textContent="درخواست ورود ارسال شد";
+ $("add").disabled=false;
+ $("remove").disabled=false;
+ $("join").disabled=true;
 };
+
+$("add").onclick=()=>{
+ if(joined)socket.emit("addTestPlayer");
+};
+
+$("remove").onclick=()=>{
+ if(joined)socket.emit("removeTestPlayer");
+};
+
+socket.on("playersCount",n=>{
+ $("count").textContent=n+" / 10";
+});
+
+socket.on("roomFull",()=>{
+ $("status").textContent="اتاق پر است!";
+});
 </script>
 </body>
 </html>
