@@ -25,6 +25,7 @@ input,button{
 }
 input{background:#292929;color:white;border:1px solid #555}
 button{background:#d4af37;border:0;font-weight:bold}
+button:disabled{opacity:.5}
 #status,#count{margin-top:20px;line-height:2}
 </style>
 </head>
@@ -35,71 +36,91 @@ button{background:#d4af37;border:0;font-weight:bold}
 <p>بازی آنلاین مافیا</p>
 
 <input id="room" value="ranked" placeholder="کد اتاق">
+<button id="connect">اتصال به سرور</button>
+<button id="join" disabled>ورود به اتاق</button>
 
-<button id="join">ورود به اتاق</button>
-
-<p id="status">در حال اتصال به سرور...</p>
+<p id="status">در حال آماده‌سازی...</p>
 <h3 id="count">بازیکنان: 0 / 10</h3>
 </div>
 
 <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 <script>
-const SERVER = "https://mafiacn-1.onrender.com";
+const SERVER="https://mafiacn-1.onrender.com";
 
-const statusText = document.getElementById("status");
-const countText = document.getElementById("count");
-const roomInput = document.getElementById("room");
-const joinButton = document.getElementById("join");
+const statusText=document.getElementById("status");
+const countText=document.getElementById("count");
+const roomInput=document.getElementById("room");
+const connectBtn=document.getElementById("connect");
+const joinBtn=document.getElementById("join");
 
-let socket;
-let joined = false;
+let socket=null;
+let joined=false;
 
-if(typeof io === "undefined"){
- statusText.textContent = "کتابخانه اتصال بارگذاری نشد";
-}else{
- socket = io(SERVER);
+connectBtn.onclick=()=>{
+ if(typeof io==="undefined"){
+  statusText.textContent="کتابخانه Socket.IO بارگذاری نشد";
+  return;
+ }
 
- socket.on("connect",()=>{
-  statusText.textContent = "اتصال به سرور برقرار شد";
+ statusText.textContent="در حال اتصال...";
+ connectBtn.disabled=true;
+
+ if(socket) socket.disconnect();
+
+ socket=io(SERVER,{
+  transports:["websocket","polling"],
+  reconnection:true,
+  reconnectionAttempts:10,
+  timeout:20000
  });
 
- socket.on("connect_error",()=>{
-  statusText.textContent = "خطا در اتصال به سرور";
+ socket.on("connect",()=>{
+  statusText.textContent="اتصال به سرور برقرار شد";
+  connectBtn.disabled=false;
+  joinBtn.disabled=false;
+ });
+
+ socket.on("connect_error",(error)=>{
+  statusText.textContent="خطای اتصال: "+error.message;
+  connectBtn.disabled=false;
  });
 
  socket.on("disconnect",()=>{
-  statusText.textContent = "ارتباط با سرور قطع شد";
+  statusText.textContent="ارتباط قطع شد";
+  joinBtn.disabled=true;
+  joined=false;
  });
-}
 
-joinButton.onclick = ()=>{
- if(!socket || !socket.connected){
-  statusText.textContent = "ابتدا به سرور متصل شو";
-  return;
- }
+ socket.on("playersCount",(number)=>{
+  countText.textContent="بازیکنان: "+number+" / 10";
+ });
 
- const room = roomInput.value.trim();
-
- if(!room){
-  statusText.textContent = "کد اتاق را وارد کن";
-  return;
- }
-
- if(joined) return;
-
- socket.emit("joinRoom",room);
- joined = true;
- joinButton.disabled = true;
- roomInput.disabled = true;
-
- statusText.textContent = "وارد اتاق شدی";
+ socket.on("roomFull",()=>{
+  statusText.textContent="ظرفیت اتاق تکمیل است";
+ });
 };
 
-if(socket){
- socket.on("playersCount",(number)=>{
-  countText.textContent = "بازیکنان: "+number+" / 10";
- });
-}
+joinBtn.onclick=()=>{
+ if(!socket || !socket.connected){
+  statusText.textContent="ابتدا اتصال را برقرار کن";
+  return;
+ }
+
+ const room=roomInput.value.trim();
+
+ if(!room){
+  statusText.textContent="کد اتاق را وارد کن";
+  return;
+ }
+
+ if(joined)return;
+
+ socket.emit("joinRoom",room);
+ joined=true;
+ joinBtn.disabled=true;
+ roomInput.disabled=true;
+ statusText.textContent="در حال ورود به اتاق...";
+};
 </script>
 </body>
 </html>
