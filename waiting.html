@@ -5,46 +5,70 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MafiaCN - انتظار</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#080808;
- color:white;
- font-family:Tahoma;
- text-align:center;
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #080808;
+  color: white;
+  font-family: Tahoma, sans-serif;
+  text-align: center;
 }
-h2{color:#e8c46a;margin-top:30px}
-#count{font-size:25px;color:#e8c46a;margin:25px}
-.players{
- display:grid;
- grid-template-columns:repeat(2,1fr);
- gap:10px;
- padding:15px;
- max-width:400px;
- margin:auto;
+
+h2 {
+  color: #e8c46a;
+  margin-top: 30px;
 }
-.player{
- padding:18px 5px;
- background:#191919;
- border:1px solid #a98538;
- border-radius:10px;
+
+#count {
+  font-size: 25px;
+  color: #e8c46a;
+  margin: 25px;
 }
-button{
- padding:15px 20px;
- margin:10px;
- background:#c9a34c;
- color:#111;
- border:0;
- border-radius:10px;
- font-weight:bold;
+
+.players {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  padding: 15px;
+  max-width: 400px;
+  margin: auto;
 }
-#status{color:#e8c46a;margin:20px}
+
+.player {
+  padding: 18px 5px;
+  background: #191919;
+  border: 1px solid #a98538;
+  border-radius: 10px;
+}
+
+button {
+  padding: 15px 20px;
+  margin: 10px;
+  background: #c9a34c;
+  color: #111;
+  border: 0;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+button:disabled {
+  opacity: .5;
+}
+
+#status {
+  color: #e8c46a;
+  margin: 20px;
+}
 </style>
 </head>
+
 <body>
 
 <h2>🏆 اتاق امتیازی</h2>
+
 <div id="count">۰ / ۱۰ بازیکن</div>
 
 <div class="players" id="players"></div>
@@ -53,44 +77,105 @@ button{
 ورود بازیکن آزمایشی
 </button>
 
-<div id="status">منتظر بازیکنان هستیم...</div>
+<div id="status">در حال اتصال به سرور...</div>
+
+<script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
 
 <script>
-let count=0;
-let moving=false;
+const SERVER_URL = "https://mafiacn-1.onrender.com";
+const ROOM_NAME = "ranked";
 
-const players=document.getElementById("players");
-const countText=document.getElementById("count");
-const addBtn=document.getElementById("addBtn");
-const status=document.getElementById("status");
+const players = document.getElementById("players");
+const countText = document.getElementById("count");
+const addBtn = document.getElementById("addBtn");
+const status = document.getElementById("status");
 
-for(let i=1;i<=10;i++){
- const div=document.createElement("div");
- div.className="player";
- div.id="p"+i;
- div.textContent="جایگاه "+i+" | خالی";
- players.appendChild(div);
+let moving = false;
+let joined = false;
+let socket;
+
+for (let i = 1; i <= 10; i++) {
+  const div = document.createElement("div");
+  div.className = "player";
+  div.id = "p" + i;
+  div.textContent = "جایگاه " + i + " | خالی";
+  players.appendChild(div);
 }
 
-function addPlayer(){
- if(count>=10 || moving)return;
+if (typeof io !== "function") {
+  status.textContent = "خطا در بارگذاری Socket.IO";
+} else {
 
- count++;
+  socket = io(SERVER_URL, {
+    transports: ["websocket", "polling"]
+  });
 
- document.getElementById("p"+count).textContent=
- "👤 بازیکن "+count;
+  socket.on("connect", () => {
+    status.textContent = "اتصال برقرار شد؛ ورود به اتاق...";
+    socket.emit("joinRoom", ROOM_NAME);
+  });
 
- countText.textContent=count+" / ۱۰ بازیکن";
+  socket.on("connect_error", () => {
+    status.textContent = "خطا در اتصال به سرور؛ دوباره تلاش می‌کنیم...";
+  });
 
- if(count===10){
-  moving=true;
-  addBtn.disabled=true;
-  status.textContent="🎉 بازیکنان کامل شدند! ورود به میز بازی...";
-  
-  setTimeout(function(){
-   window.location.href="./ranked.html";
-  },1500);
- }
+  socket.on("joinedRoom", () => {
+    joined = true;
+    status.textContent = "وارد اتاق شدی؛ منتظر بازیکنان هستیم...";
+    addBtn.disabled = false;
+  });
+
+  socket.on("playersCount", count => {
+    countText.textContent = count + " / ۱۰ بازیکن";
+  });
+
+  socket.on("playersUpdate", list => {
+    for (let i = 1; i <= 10; i++) {
+      const player = list[i - 1];
+      const div = document.getElementById("p" + i);
+
+      if (player) {
+        div.textContent =
+          "👤 " + player.name +
+          (player.test ? " (آزمایشی)" : "");
+      } else {
+        div.textContent = "جایگاه " + i + " | خالی";
+      }
+    }
+  });
+
+  socket.on("roomFull", () => {
+    status.textContent = "ظرفیت اتاق تکمیل است.";
+    addBtn.disabled = true;
+  });
+
+  socket.on("testPlayerAdded", () => {
+    status.textContent = "بازیکن آزمایشی اضافه شد.";
+  });
+
+  socket.on("yourRole", role => {
+    localStorage.setItem("mafiaRole", role);
+  });
+
+  socket.on("gameStarted", data => {
+    if (moving) return;
+
+    moving = true;
+    addBtn.disabled = true;
+
+    status.textContent =
+      "🎉 ۱۰ بازیکن کامل شدند! ورود به میز بازی...";
+
+    setTimeout(() => {
+      window.location.href = "./ranked.html";
+    }, 1500);
+  });
+}
+
+function addPlayer() {
+  if (!socket || !joined || moving) return;
+
+  socket.emit("addTestPlayer");
 }
 </script>
 
