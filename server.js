@@ -7,10 +7,26 @@ const app = express();
 const server = http.createServer(app);
 
 const io = new Server(server, {
-  cors: { origin: "*" }
+  cors: {
+    origin: "*",
+    methods: ["GET", "POST"]
+  }
 });
 
 const rooms = new Map();
+
+const ROLES = [
+  "مافیا",
+  "مافیا",
+  "مافیا",
+  "کارآگاه",
+  "پزشک",
+  "تکاور",
+  "شهروند",
+  "شهروند",
+  "شهروند",
+  "شهروند"
+];
 
 app.get("/", (req, res) => {
   res.send("MafiaCN Server Online");
@@ -20,9 +36,11 @@ function getRoom(name) {
   if (!rooms.has(name)) {
     rooms.set(name, {
       players: new Map(),
-      tests: []
+      tests: [],
+      started: false
     });
   }
+
   return rooms.get(name);
 }
 
@@ -30,34 +48,94 @@ function updateRoom(name) {
   const room = rooms.get(name);
   if (!room) return;
 
+  const players = [...room.players.values()].map(player => ({
+    name: player.name,
+    test: player.test
+  }));
+
   io.to(name).emit("playersCount", room.players.size);
+  io.to(name).emit("playersUpdate", players);
+}
+
+function shuffle(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+function startGame(name) {
+  const room = rooms.get(name);
+
+  if (!room || room.started || room.players.size !== 10) {
+    return;
+  }
+
+  room.started = true;
+
+  const playerIds = [...room.players.keys()];
+  const roles = shuffle(ROLES);
+
+  const publicPlayers = [];
+
+  playerIds.forEach((id, index) => {
+    const player = room.players.get(id);
+    const role = roles[index];
+
+    publicPlayers.push({
+      name: player.name,
+      test: player.test
+    });
+
+    // نقش فقط به بازیکن واقعی خودش ارسال می‌شود
+    if (!player.test) {
+      io.to(id).emit("yourRole", role);
+    }
+  });
+
+  io.to(name).emit("gameStarted", {
+    players: publicPlayers
+  });
+
+  console.log("Game started:", name);
 }
 
 io.on("connection", socket => {
 
-  socket.on("joinRoom", async name => {
+  socket.on("joinRoom", name => {
     if (typeof name !== "string" || !name.trim()) return;
 
     name = name.trim();
 
+    if (socket.data.room) return;
+
     const room = getRoom(name);
 
-    if (room.players.size >= 10) {
+    if (room.started || room.players.size >= 10) {
       socket.emit("roomFull");
       return;
     }
 
-    await socket.join(name);
+    socket.join(name);
 
     room.players.set(socket.id, {
-      name: "بازیکن",
+      name: "بازیکن " + (room.players.size + 1),
       test: false
     });
 
     socket.data.room = name;
 
     socket.emit("joinedRoom", true);
+
     updateRoom(name);
+
+    if (room.players.size === 10) {
+      startGame(name);
+    }
   });
 
   socket.on("addTestPlayer", () => {
@@ -65,7 +143,7 @@ io.on("connection", socket => {
     if (!name) return;
 
     const room = rooms.get(name);
-    if (!room) return;
+    if (!room || room.started) return;
 
     if (room.players.size >= 10) {
       socket.emit("roomFull");
@@ -83,7 +161,12 @@ io.on("connection", socket => {
     room.tests.push(id);
 
     socket.emit("testPlayerAdded");
+
     updateRoom(name);
+
+    if (room.players.size === 10) {
+      startGame(name);
+    }
   });
 
   socket.on("removeTestPlayer", () => {
@@ -91,7 +174,7 @@ io.on("connection", socket => {
     if (!name) return;
 
     const room = rooms.get(name);
-    if (!room) return;
+    if (!room || room.started) return;
 
     const id = room.tests.pop();
 
@@ -109,12 +192,14 @@ io.on("connection", socket => {
     if (!room) return;
 
     room.players.delete(socket.id);
+
     updateRoom(name);
 
     if (room.players.size === 0) {
       rooms.delete(name);
     }
   });
+
 });
 
 server.listen(process.env.PORT || 10000, "0.0.0.0", () => {
