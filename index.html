@@ -1,102 +1,74 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MafiaCN</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
+* { box-sizing: border-box; }
 body {
   margin: 0;
   min-height: 100vh;
-  background: #090909;
-  color: #d4af37;
+  background: #101010;
+  color: white;
   font-family: Tahoma, sans-serif;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: center;
   text-align: center;
 }
-
-main {
+.container {
   width: 90%;
   max-width: 400px;
-  padding: 30px;
-  background: #151515;
-  border: 1px solid #d4af37;
+  padding: 30px 20px;
+  background: #1b1b1b;
+  border: 1px solid #b99735;
   border-radius: 18px;
 }
-
-h1 {
-  font-size: 38px;
-}
-
-p {
-  color: white;
-  line-height: 1.8;
-}
-
+h1 { color: #d4af37; font-size: 38px; }
 button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 12px;
   background: #d4af37;
-  color: black;
+  color: #111;
   border: none;
   border-radius: 10px;
+  padding: 14px;
+  width: 100%;
   font-size: 17px;
+  margin-top: 15px;
 }
-
-.test {
-  background: #292929;
-  color: #d4af37;
-  border: 1px solid #d4af37;
+#connection {
+  font-size: 14px;
+  line-height: 2;
+  overflow-wrap: anywhere;
 }
 </style>
 </head>
-
 <body>
 
-<main>
-  <h1>MAFIA CN</h1>
+<div class="container">
+  <h1>MAFIACN</h1>
+  <p>اتصال بازی به سرور</p>
+  <button onclick="testConnection()">آزمایش اتصال سرور</button>
+  <p id="connection">در حال بررسی...</p>
+</div>
 
-  <p>به بازی مافیا خوش آمدید</p>
-
-  <button onclick="location.href='./ttt.html'">
-    ورود به بازی
-  </button>
-
-  <button class="test" onclick="testConnection()">
-    آزمایش اتصال سرور
-  </button>
-
-  <p id="connection">در حال آماده‌سازی سرور...</p>
-</main>
-
-<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script src="https://sdk.appwrite.io/web/30.1.0/sdk.min.js"></script>
 <script src="./appwrite.js"></script>
 
 <script>
 const message = document.getElementById("connection");
 
-if (typeof window.testMafiaConnection === "function") {
-  message.textContent = "کتابخانه سرور بارگذاری شد";
+if (window.Appwrite && typeof window.testMafiaConnection === "function") {
+  message.textContent = "فایل‌های اتصال بارگذاری شدند";
+} else if (!window.Appwrite) {
+  message.textContent = "کتابخانه Appwrite بارگذاری نشد";
 } else {
-  message.textContent = "خطا در بارگذاری Appwrite";
+  message.textContent = "فایل appwrite.js پیدا نشد";
 }
 
 async function testConnection() {
-  message.textContent = "در حال آزمایش اتصال...";
-
-  if (typeof window.testMafiaConnection !== "function") {
-    message.textContent = "تابع اتصال پیدا نشد";
-    return;
-  }
-
+  message.textContent = "در حال اتصال...";
   try {
     const result = await window.testMafiaConnection();
     message.textContent = result;
